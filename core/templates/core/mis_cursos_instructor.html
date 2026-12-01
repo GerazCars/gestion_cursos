@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mis cursos{% endblock %}
+
+{% block content %}
+<h2 class="h3 mb-4">Cursos que imparto</h2>
+
+{% if not es_instructor %}
+    <div class="alert alert-secondary">Esta pantalla es solo para instructores.</div>
+{% else %}
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-primary">
+                    <tr>
+                        <th class="ps-3">Curso</th>
+                        <th>Inicio</th>
+                        <th>Término</th>
+                        <th>Cupo</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-3">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for curso in cursos %}
+                        <tr>
+                            <td class="fw-semibold ps-3">{{ curso.nombre }}</td>
+                            <td>{{ curso.fecha_inicio|date:"d/m/Y" }}</td>
+                            <td>{{ curso.fecha_termino|date:"d/m/Y" }}</td>
+                            <td>{{ curso.inscritos }} / {{ curso.cupo_maximo }}</td>
+                            <td>
+                                <span class="badge {% if curso.estado == 'activo' %}bg-success{% elif curso.estado == 'cerrado' %}bg-secondary{% else %}bg-danger{% endif %}">
+                                    {{ curso.get_estado_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-3">
+                                <a href="{% url 'detalle_curso' curso.pk %}" class="btn btn-sm btn-outline-secondary">Detalle</a>
+                                <a href="{% url 'inscritos_curso' curso.pk %}" class="btn btn-sm btn-outline-dark">Ver inscritos</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted"><em>Aún no tienes cursos asignados.</em></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

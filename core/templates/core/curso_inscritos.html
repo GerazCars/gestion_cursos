@@ -1,0 +1,56 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Inscritos en {{ curso.nombre }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 mb-0">Alumnos inscritos</h2>
+        <p class="text-muted mb-0">{{ curso.nombre }} · {{ curso.inscritos }} activas de {{ curso.cupo_maximo }}</p>
+    </div>
+    <a href="{% url 'detalle_curso' curso.pk %}" class="btn btn-outline-secondary">Volver al curso</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th class="ps-3">Alumno</th>
+                    <th>Matrícula</th>
+                    <th>Correo</th>
+                    <th>Fecha de inscripción</th>
+                    <th>Estado</th>
+                    <th>Evidencia</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscripcion in inscripciones %}
+                    <tr>
+                        <td class="fw-semibold ps-3">{{ inscripcion.alumno.nombre }}</td>
+                        <td>{{ inscripcion.alumno.matricula }}</td>
+                        <td>{{ inscripcion.alumno.correo }}</td>
+                        <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <span class="badge {% if inscripcion.estado == 'activa' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ inscripcion.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if inscripcion.evidencia %}
+                                <a href="{% url 'ver_evidencia' inscripcion.pk %}" target="_blank">Ver evidencia</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted"><em>Aún no hay alumnos inscritos.</em></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

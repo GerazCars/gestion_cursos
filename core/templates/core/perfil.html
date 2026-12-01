@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mi perfil{% endblock %}
+
+{% block content %}
+<h2 class="h3 mb-4">Mi perfil</h2>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-dark text-white py-3">
+                <h4 class="mb-0 fs-5">Datos de la cuenta</h4>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Tipo</dt>
+                    <dd class="col-sm-7"><span class="badge bg-secondary">{{ rol }}</span></dd>
+                    <dt class="col-sm-5">Correo</dt>
+                    <dd class="col-sm-7">{{ perfil.correo|default:user.email|default:user.username }}</dd>
+                    {% if rol == 'Alumno' %}
+                        <dt class="col-sm-5">Matrícula</dt>
+                        <dd class="col-sm-7">{{ perfil.matricula }}</dd>
+                    {% endif %}
+                </dl>
+                <p class="text-muted small mt-3 mb-0">
+                    El correo y la matrícula solo pueden ser modificados por un administrador.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        {% if form %}
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fs-5">Mis datos</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="alert alert-secondary">
+                Las cuentas de administrador no tienen datos de alumno o instructor que editar.
+                Sus datos se gestionan desde el <a href="{% url 'admin:index' %}">panel de administración</a>.
+            </div>
+        {% endif %}
+
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-warning py-3">
+                <h4 class="mb-0 fs-5">Seguridad</h4>
+            </div>
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <span class="text-muted">Cambia tu contraseña cuando lo necesites.</span>
+                <a href="{% url 'cambiar_password' %}" class="btn btn-warning">Cambiar contraseña</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Inscripciones{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 mb-0">Inscripciones</h2>
+    <a href="{% url 'crear_inscripcion' %}" class="btn btn-success">+ Nueva inscripción</a>
+</div>
+
+<form method="get" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="q" class="form-label">Alumno (nombre o matrícula)</label>
+                <input type="text" name="q" id="q" value="{{ q }}" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label for="curso" class="form-label">Curso</label>
+                <select name="curso" id="curso" class="form-select">
+                    <option value="">Todos</option>
+                    {% for c in cursos %}
+                        <option value="{{ c.pk }}" {% if curso_sel == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">Todos</option>
+                    {% for valor, etiqueta in estados %}
+                        <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Buscar</button>
+                {% if hay_filtros %}
+                    <a href="{% url 'lista_inscripciones' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th class="ps-3">Alumno</th>
+                    <th>Matrícula</th>
+                    <th>Curso</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Evidencia</th>
+                    <th class="text-end pe-3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscripcion in inscripciones %}
+                    <tr>
+                        <td class="fw-semibold ps-3">{{ inscripcion.alumno.nombre }}</td>
+                        <td>{{ inscripcion.alumno.matricula }}</td>
+                        <td>{{ inscripcion.curso.nombre }}</td>
+                        <td>{{ inscripcion.fecha_inscripcion|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <span class="badge {% if inscripcion.estado == 'activa' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ inscripcion.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if inscripcion.evidencia %}
+                                <a href="{% url 'ver_evidencia' inscripcion.pk %}" target="_blank">Ver</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-3">
+                            <div class="d-flex justify-content-end gap-1">
+                                {% if inscripcion.estado == 'activa' %}
+                                    <form method="post" action="{% url 'admin_cancelar_inscripcion' inscripcion.pk %}"
+                                          onsubmit="return confirm('¿Cancelar esta inscripción?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">Cancelar</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'admin_reactivar_inscripcion' inscripcion.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Reactivar</button>
+                                    </form>
+                                {% endif %}
+                                <a href="{% url 'eliminar_inscripcion' inscripcion.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <em>{% if hay_filtros %}Ninguna inscripción coincide con la búsqueda.{% else %}No hay inscripciones registradas.{% endif %}</em>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

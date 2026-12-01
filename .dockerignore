@@ -1,0 +1,11 @@
+vnev/
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
+data/
+media/
+.env
+.git/
+.vscode/

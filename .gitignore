@@ -1,0 +1,24 @@
+# Entorno virtual
+venv/
+vnev/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Base de datos local
+db.sqlite3
+data/
+
+# Archivos subidos por usuarios
+media/
+
+# Variables de entorno
+.env
+
+# Editor
+.vscode/
+
+*.sqlite3
+data/

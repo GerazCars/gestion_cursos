@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Cursos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="h3 mb-0">Cursos</h2>
+    {% if user.is_staff or user.is_superuser %}
+        <a href="{% url 'crear_curso' %}" class="btn btn-success">+ Nuevo curso</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="q" class="form-label">Buscar por curso o instructor</label>
+                <input type="text" name="q" id="q" value="{{ q }}" class="form-control"
+                       placeholder="Ej. Python o Iván">
+            </div>
+            <div class="col-md-3">
+                <label for="estado" class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="">Todos</option>
+                    {% for valor, etiqueta in estados %}
+                        <option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <div class="form-check">
+                    <input type="checkbox" name="disponibles" value="1" id="disponibles"
+                           class="form-check-input" {% if disponibles %}checked{% endif %}>
+                    <label for="disponibles" class="form-check-label">Solo disponibles</label>
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Buscar</button>
+                {% if hay_filtros %}
+                    <a href="{% url 'lista_cursos' %}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-primary">
+                <tr>
+                    <th class="ps-3">Curso</th>
+                    <th>Instructor</th>
+                    <th>Inicio</th>
+                    <th>Término</th>
+                    <th>Cupo</th>
+                    <th>Estado</th>
+                    {% if user.is_staff or user.is_superuser %}
+                        <th class="text-end pe-3">Acciones</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for curso in cursos %}
+                    <tr>
+                        <td class="fw-semibold ps-3">
+                            <a href="{% url 'detalle_curso' curso.pk %}" class="text-decoration-none">{{ curso.nombre }}</a>
+                        </td>
+                        <td>{{ curso.instructor.nombre }}</td>
+                        <td>{{ curso.fecha_inicio|date:"d/m/Y" }}</td>
+                        <td>{{ curso.fecha_termino|date:"d/m/Y" }}</td>
+                        <td>{{ curso.inscritos }} / {{ curso.cupo_maximo }}</td>
+                        <td>
+                            <span class="badge {% if curso.estado == 'activo' %}bg-success{% elif curso.estado == 'cerrado' %}bg-secondary{% else %}bg-danger{% endif %}">
+                                {{ curso.get_estado_display }}
+                            </span>
+                        </td>
+                        {% if user.is_staff or user.is_superuser %}
+                            <td class="text-end pe-3">
+                                <a href="{% url 'editar_curso' curso.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <a href="{% url 'eliminar_curso' curso.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if user.is_staff or user.is_superuser %}7{% else %}6{% endif %}" class="text-center py-4 text-muted">
+                            <em>{% if hay_filtros %}Ningún curso coincide con la búsqueda.{% else %}No hay cursos registrados.{% endif %}</em>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
