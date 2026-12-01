@@ -14,13 +14,12 @@ Aplicación web desarrollada con **Django** y **Django REST Framework** para adm
 2. [Cómo ejecutar el proyecto](#cómo-ejecutar-el-proyecto)
 3. [Cuentas de demostración](#cuentas-de-demostración)
 4. [Roles y permisos](#roles-y-permisos)
-
 5. [Validaciones de datos](#validaciones-de-datos)
 6. [Rutas de la aplicación web](#rutas-de-la-aplicación-web)
 7. [API REST](#api-rest)
 8. [Estructura del proyecto](#estructura-del-proyecto)
 9. [Decisiones de diseño y limitaciones conocidas](#decisiones-de-diseño-y-limitaciones-conocidas)
-10. [Notas para el equipo de pruebas](#notas-para-el-equipo-de-pruebas)
+
 
 ---
 
