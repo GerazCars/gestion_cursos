@@ -31,7 +31,6 @@ class CursoSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
-        # Reutiliza Curso.clean(): fechas y cupo. Una sola regla para web, admin y API
         instance = copy.copy(self.instance) if self.instance else Curso()
         for campo, valor in attrs.items():
             setattr(instance, campo, valor)
@@ -63,7 +62,6 @@ class InscripcionSerializer(serializers.ModelSerializer):
             'estado', 'fecha_inscripcion', 'tiene_evidencia',
         ]
         read_only_fields = ['alumno', 'estado', 'fecha_inscripcion']
-        # El duplicado lo valida core/services.py, con su propio mensaje
         validators = []
 
     def get_tiene_evidencia(self, obj):
