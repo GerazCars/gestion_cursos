@@ -17,7 +17,7 @@ class AdminRequiredMixin(UserPassesTestMixin):
 
     def handle_no_permission(self):
         if not self.request.user.is_authenticated:
-            return super().handle_no_permission()  # redirige al login
+            return super().handle_no_permission() 
         messages.error(self.request, 'No tienes permiso para realizar esta acción.')
         return redirect('home')
 
@@ -50,7 +50,6 @@ class EliminarConMensajeMixin:
         except ProtectedError:
             messages.error(self.request, self.mensaje_protegido)
             return redirect(self.get_success_url())
-        # Nunca se borra una cuenta de administrador
         if user and not (user.is_staff or user.is_superuser):
             user.delete()
         messages.success(self.request, self.mensaje_exito)
