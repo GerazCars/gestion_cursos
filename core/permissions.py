@@ -10,7 +10,7 @@ class PasswordActualizada(BasePermission):
     def has_permission(self, request, view):
         user = request.user
         if not user.is_authenticated:
-            return True  # los demás permisos se encargan de los anónimos
+            return True 
         perfil = getattr(user, 'alumno', None) or getattr(user, 'instructor', None)
         return not (perfil and perfil.debe_cambiar_password)
 
