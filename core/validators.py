@@ -2,13 +2,13 @@ import re
 
 from django.core.exceptions import ValidationError
 
-# Se usa [0-9] y no \d, porque \d también acepta dígitos de otros alfabetos
+
 TELEFONO_RE = re.compile(r'[0-9]{10}')
 MATRICULA_RE = re.compile(r'[0-9]{8}')
 CORREO_RE = re.compile(
     r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
 )
-# Extensiones de correo aceptadas (ajústalas a las que necesites)
+
 EXTENSIONES_CORREO = {'com', 'mx', 'edu', 'org', 'net', 'gob'}
 
 
