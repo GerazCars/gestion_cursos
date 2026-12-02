@@ -164,7 +164,7 @@ class Inscripcion(models.Model):
         super().clean()
         if self.estado != self.Estado.ACTIVA or not self.curso_id:
             return
-        # Solo se valida cuando la inscripción se crea o se reactiva
+
         if not self._state.adding:
             anterior = (
                 Inscripcion.objects.filter(pk=self.pk)
