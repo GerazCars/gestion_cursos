@@ -30,7 +30,7 @@ class BootstrapMixin:
                 widget.attrs['placeholder'] = self.placeholders[nombre]
             if nombre in ('telefono', 'matricula'):
                 widget.attrs['inputmode'] = 'numeric'
-# ---------- Autenticación ----------
+
 
 class LoginForm(BootstrapMixin, AuthenticationForm):
     def __init__(self, *args, **kwargs):
@@ -39,7 +39,7 @@ class LoginForm(BootstrapMixin, AuthenticationForm):
 
     def clean_username(self):
         username = self.cleaned_data.get('username', '').strip()
-        # Los correos se guardan en minúsculas al registrarse
+
         return username.lower() if '@' in username else username
 
 
@@ -93,7 +93,6 @@ class RegistroForm(BootstrapMixin, forms.Form):
     def clean(self):
         cleaned_data = super().clean()
 
-        # La matrícula es obligatoria y única solo para alumnos
         if cleaned_data.get('tipo') == 'alumno':
             matricula = cleaned_data.get('matricula')
             if not matricula:
@@ -149,7 +148,6 @@ class CambioPasswordForm(BootstrapMixin, PasswordChangeForm):
         return nueva
 
 
-# ---------- Instructores, alumnos y cursos (administrador) ----------
 
 class NombreMinimoMixin:
     """RF13: el nombre no puede tener menos de 3 caracteres."""
@@ -222,7 +220,6 @@ class InstructorForm(BootstrapMixin, NombreMinimoMixin, CuentaUsuarioMixin, form
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Solo se pide la contraseña si el instructor aún no tiene cuenta
         if self.instance.user_id:
             del self.fields['password_temporal']
 
@@ -256,7 +253,6 @@ class AlumnoForm(BootstrapMixin, NombreMinimoMixin, CuentaUsuarioMixin, forms.Mo
         return self.cleaned_data['matricula'].strip()
 
     def password_inicial(self, perfil):
-        # La contraseña inicial del alumno es su matrícula
         return perfil.matricula
 
 
@@ -280,7 +276,7 @@ class CursoForm(BootstrapMixin, NombreMinimoMixin, forms.ModelForm):
 
     def clean_imagen(self):
         imagen = self.cleaned_data.get('imagen')
-        # Solo se valida el tamaño si se subió un archivo nuevo
+
         if imagen and 'imagen' in self.changed_data and imagen.size > 2 * 1024 * 1024:
             raise forms.ValidationError('La imagen no debe superar 2 MB.')
         return imagen
@@ -306,7 +302,7 @@ class EvidenciaForm(BootstrapMixin, forms.ModelForm):
 
     def clean_evidencia(self):
         archivo = self.cleaned_data['evidencia']
-        # Solo se valida si se subió un archivo nuevo
+
         if 'evidencia' in self.changed_data:
             extension = os.path.splitext(archivo.name)[1].lower()
             if extension not in self.EXTENSIONES_PERMITIDAS:
@@ -320,7 +316,7 @@ class EvidenciaForm(BootstrapMixin, forms.ModelForm):
         if self.instance.pk and 'evidencia' in self.changed_data:
             anterior = Inscripcion.objects.get(pk=self.instance.pk).evidencia
         inscripcion = super().save(commit)
-        # Si se reemplazó el archivo, se borra el anterior del disco
+
         if anterior and anterior.name != inscripcion.evidencia.name:
             anterior.delete(save=False)
         return inscripcion
@@ -334,7 +330,7 @@ class PerfilBaseForm(BootstrapMixin, NombreMinimoMixin, forms.ModelForm):
 
     def save(self, commit=True):
         perfil = super().save(commit)
-        # Mantiene sincronizado el nombre que se muestra en la barra de navegación
+
         if commit and perfil.user_id:
             perfil.user.first_name = perfil.nombre
             perfil.user.save(update_fields=['first_name'])
