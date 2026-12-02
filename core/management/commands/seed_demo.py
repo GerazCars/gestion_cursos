@@ -8,7 +8,7 @@ from core.models import Alumno, Curso, Inscripcion, Instructor
 
 User = get_user_model()
 
-# Contraseñas de DEMOSTRACIÓN. No usar en un entorno real.
+
 PASSWORD_ADMIN = 'Admin#2026ok'
 PASSWORD_USUARIOS = 'Cursos#2026ok'
 
