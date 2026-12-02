@@ -1,0 +1,10 @@
+
+[run]
+source = core
+omit =
+    */tests.py
+    */migrations/*
+    */management/*
+
+[html]
+title = Reporte de cobertura - Gestión de Cursos
