@@ -27,7 +27,6 @@ from .mixins import (
 from .models import Alumno, Curso, Inscripcion, Instructor
 from .services import InscripcionError, cancelar_inscripcion, inscribir_alumno
 
-# ---------- Inicio y autenticación ----------
 
 class HomeView(TemplateView):
     template_name = 'core/home.html'
@@ -39,7 +38,6 @@ class RegistroView(FormView):
     success_url = reverse_lazy('home')
 
     def dispatch(self, request, *args, **kwargs):
-        # Un usuario con sesión iniciada no necesita registrarse
         if request.user.is_authenticated:
             return redirect('home')
         return super().dispatch(request, *args, **kwargs)
@@ -81,7 +79,7 @@ class CambiarPasswordView(LoginRequiredMixin, PasswordChangeView):
         messages.success(self.request, 'Contraseña actualizada correctamente.')
         return response
 
-# ---------- Instructores (solo administradores) ----------
+
 
 class InstructorListView(AdminRequiredMixin, ListView):
     model = Instructor
@@ -116,8 +114,6 @@ class InstructorDeleteView(AdminRequiredMixin, TituloMixin, EliminarConMensajeMi
     mensaje_protegido = 'No se puede eliminar el instructor porque tiene cursos asignados.'
 
 
-# ---------- Alumnos (solo administradores) ----------
-
 class AlumnoListView(AdminRequiredMixin, ListView):
     model = Alumno
     template_name = 'core/alumno_list.html'
@@ -149,8 +145,6 @@ class AlumnoDeleteView(AdminRequiredMixin, TituloMixin, EliminarConMensajeMixin,
     titulo = 'Eliminar alumno'
     mensaje_exito = 'Alumno eliminado correctamente.'
 
-
-# ---------- Cursos ----------
 
 class CursoListView(ListView):
     """Catálogo público de cursos con búsqueda y filtros (RF06 y RF12)."""
@@ -242,8 +236,6 @@ class CursoDeleteView(AdminRequiredMixin, TituloMixin, EliminarConMensajeMixin, 
     mensaje_exito = 'Curso eliminado correctamente.'
 
 
-# ---------- Inscripciones ----------
-
 class InscribirseView(LoginRequiredMixin, View):
     """Solo acepta POST: el alumno autenticado se inscribe al curso."""
 
@@ -269,7 +261,6 @@ class CancelarInscripcionView(LoginRequiredMixin, View):
 
     def post(self, request, pk):
         alumno = getattr(request.user, 'alumno', None)
-        # Se filtra por alumno: nadie puede cancelar la inscripción de otra persona
         inscripcion = get_object_or_404(Inscripcion, pk=pk, alumno=alumno)
         try:
             cancelar_inscripcion(inscripcion)
@@ -317,7 +308,6 @@ class EvidenciaUpdateView(LoginRequiredMixin, TituloMixin, SuccessMessageMixin, 
     success_message = 'Evidencia guardada correctamente.'
 
     def get_queryset(self):
-        # Solo las inscripciones activas del propio alumno; las demás dan 404
         alumno = getattr(self.request.user, 'alumno', None)
         if alumno is None:
             return Inscripcion.objects.none()
@@ -355,14 +345,12 @@ class EvidenciaEliminarView(LoginRequiredMixin, View):
 
     def post(self, request, pk):
         alumno = getattr(request.user, 'alumno', None)
-        # Se filtra por alumno y estado: nadie puede borrar la evidencia de otra persona
         inscripcion = get_object_or_404(
             Inscripcion, pk=pk, alumno=alumno, estado=Inscripcion.Estado.ACTIVA
         )
         if not inscripcion.evidencia:
             messages.error(request, 'Esta inscripción no tiene evidencia que eliminar.')
         else:
-            # Borra el archivo del disco y deja el campo vacío
             inscripcion.evidencia.delete(save=True)
             messages.success(request, 'Evidencia eliminada correctamente.')
         return redirect('mis_inscripciones')
@@ -377,7 +365,7 @@ class PerfilView(LoginRequiredMixin, View):
 
     def get_form(self, perfil, data=None):
         if perfil is None:
-            return None  # los administradores no tienen perfil editable
+            return None 
         form_class = PerfilAlumnoForm if isinstance(perfil, Alumno) else PerfilInstructorForm
         return form_class(data, instance=perfil)
 
@@ -422,7 +410,6 @@ class MisCursosInstructorView(LoginRequiredMixin, ListView):
         context['es_instructor'] = getattr(self.request.user, 'instructor', None) is not None
         return context
 
-# ---------- Gestión de inscripciones (administrador) ----------
 
 class InscripcionAdminListView(AdminRequiredMixin, ListView):
     template_name = 'core/inscripcion_list.html'
@@ -478,7 +465,7 @@ class InscripcionAdminCreateView(AdminRequiredMixin, TituloMixin, FormView):
 
 class InscripcionAdminEstadoView(AdminRequiredMixin, View):
     """Solo acepta POST: el administrador cancela o reactiva una inscripción."""
-    accion = None  # 'cancelar' o 'reactivar'
+    accion = None  
 
     def post(self, request, pk):
         inscripcion = get_object_or_404(
@@ -489,7 +476,6 @@ class InscripcionAdminEstadoView(AdminRequiredMixin, View):
                 cancelar_inscripcion(inscripcion)
                 messages.success(request, 'Inscripción cancelada correctamente.')
             else:
-                # Reactivar vuelve a aplicar todas las reglas (cupo, curso cancelado o cerrado)
                 inscribir_alumno(inscripcion.alumno, inscripcion.curso_id)
                 messages.success(request, 'Inscripción reactivada correctamente.')
         except InscripcionError as error:
@@ -507,7 +493,6 @@ class InscripcionAdminDeleteView(AdminRequiredMixin, TituloMixin, EliminarConMen
     def form_valid(self, form):
         evidencia = self.object.evidencia
         response = super().form_valid(form)
-        # Se borra también el archivo de evidencia del disco
         if evidencia:
             evidencia.delete(save=False)
         return response
